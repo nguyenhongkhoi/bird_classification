@@ -1,0 +1,11 @@
+/artifacts/
+/result/
+/dataset/
+/birdclef-2024.zip
+/.venv/
+/venv/
+__pycache__/
+.ipynb_checkpoints/
+.env
+kaggle.json
+/.ssh.local.md
