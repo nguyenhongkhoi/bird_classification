@@ -7,7 +7,7 @@ from time import perf_counter
 from uuid import uuid4
 
 import numpy as np
-from sklearn.metrics import accuracy_score, f1_score
+from sklearn.metrics import accuracy_score, f1_score, precision_recall_fscore_support
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -131,41 +131,49 @@ def timed_call(function, *args, synchronize=None):
 def fit_epochs(train_epoch, validate, checkpoint, restore, *, synchronize=None):
     best_score = -1.0
     fit_seconds = validation_seconds = 0.0
+    history = []
     for epoch in range(1, MAX_EPOCHS + 1):
         _, elapsed = timed_call(train_epoch, synchronize=synchronize)
         fit_seconds += elapsed
         start = perf_counter()
-        score = validate()
-        if score > best_score:
-            best_score, best_epoch = score, epoch
+        accuracy, f1 = validate()
+        history.append({"epoch": epoch, "accuracy": float(accuracy), "f1": float(f1)})
+        if f1 > best_score:
+            best_score, best_epoch = f1, epoch
             best_state = checkpoint()
         validation_seconds += perf_counter() - start
-        print(f"Epoch {epoch:2d} | Macro F1 val: {score:.4f}", flush=True)
+        print(f"Epoch {epoch:2d} | Accuracy val: {accuracy:.4f} | Macro F1 val: {f1:.4f}", flush=True)
         if epoch - best_epoch >= PATIENCE:
             break
     restore(best_state)
-    return fit_seconds, validation_seconds, epoch, best_epoch
+    return fit_seconds, validation_seconds, len(history), best_epoch, history
 
 
 def validation_result(model_id, dataset, predict, X_val, y_val, *, device, fit, size,
-                      selection=0.0, epochs=None, best_epoch=None, synchronize=None):
+                      selection=0.0, epochs=None, best_epoch=None, history=None, synchronize=None):
     predictions, elapsed = timed_call(predict, X_val, synchronize=synchronize)
+    precision, recall, f1, _ = precision_recall_fscore_support(
+        y_val, predictions, labels=dataset.labels, average="macro", zero_division=0,
+    )
     result = {
         "model_id": model_id,
         "name": MODEL_NAMES[model_id],
         "dataset_id": dataset.dataset_id,
-        "accuracy": accuracy_score(y_val, predictions),
-        "f1": macro_f1(y_val, predictions, dataset.labels),
+        "accuracy": float(accuracy_score(y_val, predictions)),
+        "precision": float(precision),
+        "recall": float(recall),
+        "f1": float(f1),
         "fit": fit,
         "selection": selection,
         "predict_ms": 1000 * elapsed / len(y_val),
         "epochs": epochs,
         "best_epoch": best_epoch,
+        "history": [] if history is None else history,
         "device": device,
         "size": size,
     }
     print(f"{result['name']} | {device} | Accuracy val: {result['accuracy']:.4f} | "
-          f"Macro F1 val: {result['f1']:.4f} | Fit: {fit:.2f} s | "
+          f"Macro precision/recall/F1: {precision:.4f}/{recall:.4f}/{f1:.4f} | Fit: {fit:.2f} s | "
           f"Chọn checkpoint: {selection:.2f} s | Val: {result['predict_ms']:.3f} ms/clip")
     return result
 

@@ -3,6 +3,7 @@ from functools import partial
 import numpy as np
 import torch
 from torch import nn
+from sklearn.metrics import accuracy_score
 
 from . import LEARNING_RATE, SEED, fit_epochs, macro_f1
 
@@ -44,7 +45,7 @@ def train_torch(model, dataset, X_train, y_train, X_val, y_val, device, batch_si
 
     def validate():
         predictions = predict_torch(model, X_val, device, batch_size)
-        return macro_f1(y_val, predictions, dataset.labels)
+        return accuracy_score(y_val, predictions), macro_f1(y_val, predictions, dataset.labels)
 
     def checkpoint():
         return {key: value.detach().to("cpu", copy=True) for key, value in model.state_dict().items()}

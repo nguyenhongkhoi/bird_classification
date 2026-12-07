@@ -41,12 +41,13 @@ Từ gốc repo, chạy bằng Python của venv trên máy train. Ví dụ Powe
 & (Resolve-Path .venv\Scripts\python.exe) scripts\run_notebooks.py --run-id birdclef-v1
 ```
 
-Mỗi lần chạy dùng một `--run-id` riêng. Runner ghi các notebook có output dưới cell vào `result/<run-id>/notebooks/`. Bảng `validation.csv` và hình `validation.png` nằm ngay trong `result/<run-id>/`. Dữ liệu đã xử lý và checkpoint nằm trong `artifacts/runs/<run-id>/`.
+Mỗi lần chạy dùng một `--run-id` riêng. Runner ghi các notebook có output dưới cell vào `result/<run-id>/notebooks/`. Cùng thư mục `result/<run-id>/` có bảng `validation.csv` và `validation.png`, cùng biểu đồ theo epoch `convergence.png` và dữ liệu `convergence.csv`. Dữ liệu đã xử lý và checkpoint nằm trong `artifacts/runs/<run-id>/`.
 
 Thêm `--final-test` khi chạy bản chốt để xuất thêm `test_confusion_matrix.png`. Mặc định runner chỉ dùng validation.
 
 ## Đọc bảng so sánh
 
 - Ba mạng neural dùng cùng giới hạn epoch, batch size và patience. Checkpoint được chọn theo Macro F1 validation. Random Forest và KNN dùng cấu hình cố định.
+- Bảng validation so sánh Accuracy, Macro Precision, Macro Recall và Macro F1 của cả năm mô hình. Biểu đồ Accuracy theo epoch chỉ dùng cho ba mạng neural. Điểm hình thoi đánh dấu checkpoint được chọn theo Macro F1.
 - `Fit (s)` đo thời gian fit. `Chọn ckpt (s)` đo phần chấm validation và giữ checkpoint trong lúc học. `Val ms/clip` là trung bình dự đoán theo batch trên validation. Đặt `TORCH_DEVICE = "cpu"` trong cả hai notebook PyTorch nếu muốn đo tất cả trên CPU.
 - `Quy mô` ghi số tham số cho mạng neural, số nút cây cho Random Forest và dung lượng dữ liệu train KNN giữ lại. Thời gian fit và dự đoán cho biết chi phí trên thiết bị đã dùng.
