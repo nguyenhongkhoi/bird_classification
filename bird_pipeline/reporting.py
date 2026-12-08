@@ -6,7 +6,7 @@ from matplotlib.ticker import MaxNLocator, PercentFormatter
 
 METRICS = ("accuracy", "precision", "recall", "f1")
 SUMMARY_FIELDS = (
-    "name", "device", *METRICS, "fit", "selection", "predict_ms", "best_epoch", "epochs", "size",
+    "name", "split_by", "device", *METRICS, "fit", "selection", "predict_ms", "best_epoch", "epochs", "size",
 )
 
 
@@ -50,7 +50,9 @@ def export_validation(result_dir, ranked):
             cell.set_facecolor("#edf4f9" if row % 2 else "#fafcfe")
             if col == 0:
                 cell.set_text_props(ha="left", weight="bold")
-    ax.text(0, 0.01, "Precision, Recall và F1 lấy trung bình macro theo loài.", transform=ax.transAxes, fontsize=9)
+    split_by = "clip" if ranked[0].get("split_by") == "clip" else "file ghi âm"
+    caption = f"Chia theo {split_by}. Precision, Recall và F1 lấy trung bình macro theo loài."
+    ax.text(0, 0.01, caption, transform=ax.transAxes, fontsize=9)
     fig.savefig(result_dir / "validation.png", dpi=160)
     return fig
 

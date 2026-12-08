@@ -9,7 +9,7 @@ Phân loại tiếng chim từ Log-Mel với Random Forest, KNN, MLP PyTorch và
 
 ## Chạy
 
-1. Chạy [00_preprocess.ipynb](notebooks/00_preprocess.ipynb) để tạo đặc trưng và chia dữ liệu theo file ghi âm.
+1. Chạy [00_preprocess.ipynb](notebooks/00_preprocess.ipynb) để tạo Log-Mel và chia theo clip (80/10/10). Các tập có thể chứa clip khác nhau từ cùng file gốc. Đặt `SPLIT_BY = "recording"` để giữ mỗi file gốc trong đúng một tập.
 2. Chạy các notebook trong [notebooks/models/](notebooks/models/) để huấn luyện và đo kết quả validation.
 3. Chạy [06_compare.ipynb](notebooks/06_compare.ipynb) để so sánh Accuracy, Macro Precision, Recall và F1. MLP và CRNN chạy đủ 30 epoch với dropout bằng 0. Biểu đồ dùng đường ngang để tham chiếu điểm KNN và Random Forest.
 
