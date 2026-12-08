@@ -17,7 +17,6 @@ NOTEBOOKS = (
     "00_preprocess.ipynb",
     "models/01_random_forest.ipynb",
     "models/02_knn.ipynb",
-    "models/03_sklearn_mlp.ipynb",
     "models/04_pytorch_mlp.ipynb",
     "models/05_crnn.ipynb",
     "06_compare.ipynb",

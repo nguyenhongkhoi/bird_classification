@@ -59,11 +59,16 @@ def export_convergence(result_dir, ranked):
     series = [row for row in ranked if row.get("history")]
     if not series:
         return None
+    baselines = [row for row in ranked if row["model_id"] in {"knn", "random_forest"}]
     rows = [
-        {"name": row["name"], "checkpoint": point["epoch"] == row["best_epoch"], **point}
+        {"name": row["name"], "kind": "epoch", "checkpoint": point["epoch"] == row["best_epoch"], **point}
         for row in series for point in row["history"]
     ]
-    _write_csv(result_dir / "convergence.csv", ("name", "epoch", "accuracy", "f1", "checkpoint"), rows)
+    rows.extend(
+        {"name": row["name"], "kind": "baseline", "accuracy": row["accuracy"], "f1": row["f1"]}
+        for row in baselines
+    )
+    _write_csv(result_dir / "convergence.csv", ("name", "kind", "epoch", "accuracy", "f1", "checkpoint"), rows)
     fig, ax = plt.subplots(figsize=(9, 5), layout="constrained")
     for row in series:
         points = row["history"]
@@ -75,6 +80,8 @@ def export_convergence(result_dir, ranked):
         selected = next(point for point in points if point["epoch"] == row["best_epoch"])
         ax.scatter(selected["epoch"], selected["accuracy"], color=line.get_color(),
                    marker="D", edgecolors="white", zorder=3)
+    for row in baselines:
+        ax.axhline(row["accuracy"], linestyle="--", label=f"{row['name']} (tham chiếu)")
     ax.set(title="Accuracy trên tập validation theo epoch", xlabel="Epoch", ylabel="Accuracy")
     ax.xaxis.set_major_locator(MaxNLocator(integer=True))
     ax.yaxis.set_major_formatter(PercentFormatter(xmax=1))

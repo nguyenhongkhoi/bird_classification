@@ -1,6 +1,6 @@
 ﻿# BirdCLEF 2024
 
-Phân loại tiếng chim từ Log-Mel với Random Forest, KNN, MLP scikit-learn, MLP PyTorch và CRNN.
+Phân loại tiếng chim từ Log-Mel với Random Forest, KNN, MLP PyTorch và CRNN.
 
 ## Chuẩn bị
 
@@ -11,7 +11,7 @@ Phân loại tiếng chim từ Log-Mel với Random Forest, KNN, MLP scikit-lear
 
 1. Chạy [00_preprocess.ipynb](notebooks/00_preprocess.ipynb) để tạo đặc trưng và chia dữ liệu theo file ghi âm.
 2. Chạy các notebook trong [notebooks/models/](notebooks/models/) để huấn luyện và đo kết quả validation.
-3. Chạy [06_compare.ipynb](notebooks/06_compare.ipynb) để so sánh Accuracy, Macro Precision, Recall và F1, rồi xem biểu đồ Accuracy theo epoch.
+3. Chạy [06_compare.ipynb](notebooks/06_compare.ipynb) để so sánh Accuracy, Macro Precision, Recall và F1. MLP và CRNN chạy đủ 30 epoch với dropout bằng 0. Biểu đồ dùng đường ngang để tham chiếu điểm KNN và Random Forest.
 
 Để chạy toàn bộ, mở PowerShell tại gốc repo trên máy train và dùng lệnh bên dưới.
 

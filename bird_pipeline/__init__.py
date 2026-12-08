@@ -14,13 +14,11 @@ ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = Path(os.environ.get("BIRD_ARTIFACTS_DIR", ROOT / "artifacts"))
 SEED = 42
 BATCH_SIZE = 32
-MAX_EPOCHS = 30
-PATIENCE = 5
+TRAIN_EPOCHS = 30
 LEARNING_RATE = 0.001
 MODEL_NAMES = {
     "random_forest": "Random Forest",
     "knn": "KNN",
-    "sklearn_mlp": "MLP scikit-learn",
     "pytorch_mlp": "MLP PyTorch",
     "crnn": "CRNN",
 }
@@ -132,7 +130,7 @@ def fit_epochs(train_epoch, validate, checkpoint, restore, *, synchronize=None):
     best_score = -1.0
     fit_seconds = validation_seconds = 0.0
     history = []
-    for epoch in range(1, MAX_EPOCHS + 1):
+    for epoch in range(1, TRAIN_EPOCHS + 1):
         _, elapsed = timed_call(train_epoch, synchronize=synchronize)
         fit_seconds += elapsed
         start = perf_counter()
@@ -143,8 +141,6 @@ def fit_epochs(train_epoch, validate, checkpoint, restore, *, synchronize=None):
             best_state = checkpoint()
         validation_seconds += perf_counter() - start
         print(f"Epoch {epoch:2d} | Accuracy val: {accuracy:.4f} | Macro F1 val: {f1:.4f}", flush=True)
-        if epoch - best_epoch >= PATIENCE:
-            break
     restore(best_state)
     return fit_seconds, validation_seconds, len(history), best_epoch, history
 
