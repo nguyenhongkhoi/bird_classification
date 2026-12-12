@@ -1,11 +1,15 @@
-/artifacts/
-/result/
-/dataset/
-/birdclef-2024.zip
-/.venv/
-/venv/
-__pycache__/
-.ipynb_checkpoints/
-.env
-kaggle.json
-/.ssh.local.md
+# Keep only the training code, its dependencies, and published run images.
+*
+!/.gitignore
+!/requirements.txt
+!/bird_pipeline/
+!/bird_pipeline/*.py
+!/notebooks/
+!/notebooks/*.ipynb
+!/notebooks/models/
+!/notebooks/models/*.ipynb
+!/scripts/
+!/scripts/*.py
+!/run_images/
+!/run_images/*/
+!/run_images/*/*.png
