@@ -46,7 +46,7 @@ def main():
         raise FileExistsError(f"The ablation run ID already exists: {args.run_id}")
 
     dataset = load_dataset()
-    with (ROOT / "result" / args.reference_run_id / "best_validation.csv").open(encoding="utf-8", newline="") as src:
+    with (ROOT / "result" / args.reference_run_id / "best_validation.csv").open(encoding="utf-8-sig", newline="") as src:
         reference = next(row for row in csv.DictReader(src) if row["model_id"] == "crnn")
     if (reference["dataset_id"] != dataset.dataset_id or int(reference["epochs"]) != TRAIN_EPOCHS
             or reference["parameter"] != "learning_rate" or float(reference["value"]) != args.learning_rate):
