@@ -15,7 +15,7 @@ ARTIFACTS = Path(os.environ.get("BIRD_ARTIFACTS_DIR", ROOT / "artifacts"))
 SEED = 42
 BATCH_SIZE = 32
 TRAIN_EPOCHS = 30
-LEARNING_RATE = 0.001
+LEARNING_RATE = float(os.environ.get("BIRD_LEARNING_RATE", "0.001"))
 MODEL_NAMES = {
     "random_forest": "Random Forest",
     "knn": "KNN",
@@ -95,11 +95,12 @@ class Dataset:
 
 
 def load_dataset():
-    active = ARTIFACTS / "active_dataset.json"
+    datasets = Path(os.environ.get("BIRD_DATASET_ARTIFACTS_DIR", ARTIFACTS))
+    active = datasets / "active_dataset.json"
     if not active.is_file():
         raise FileNotFoundError("Chạy notebooks/00_preprocess.ipynb để tạo dữ liệu dùng chung.")
     dataset_id = _read_json(active)["dataset_id"]
-    path = ARTIFACTS / "processed" / dataset_id
+    path = datasets / "processed" / dataset_id
     return Dataset(path, _read_json(path / "metadata.json"))
 
 
@@ -127,7 +128,10 @@ def timed_call(function, *args, synchronize=None):
 
 
 def fit_epochs(train_epoch, validate, checkpoint, restore, *, synchronize=None):
-    best_score = -1.0
+    metric = os.environ.get("BIRD_CHECKPOINT_METRIC", "macro_f1")
+    if metric not in {"accuracy", "macro_f1"}:
+        raise ValueError(f"Unknown checkpoint metric: {metric}")
+    best_score = (-1.0,)
     fit_seconds = validation_seconds = 0.0
     history = []
     for epoch in range(1, TRAIN_EPOCHS + 1):
@@ -136,8 +140,9 @@ def fit_epochs(train_epoch, validate, checkpoint, restore, *, synchronize=None):
         start = perf_counter()
         accuracy, f1 = validate()
         history.append({"epoch": epoch, "accuracy": float(accuracy), "f1": float(f1)})
-        if f1 > best_score:
-            best_score, best_epoch = f1, epoch
+        score = (accuracy, f1) if metric == "accuracy" else (f1,)
+        if score > best_score:
+            best_score, best_epoch = score, epoch
             best_state = checkpoint()
         validation_seconds += perf_counter() - start
         print(f"Epoch {epoch:2d} | Accuracy val: {accuracy:.4f} | Macro F1 val: {f1:.4f}", flush=True)

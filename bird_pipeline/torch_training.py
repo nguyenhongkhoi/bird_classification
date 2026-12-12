@@ -1,3 +1,4 @@
+import os
 from functools import partial
 
 import numpy as np
@@ -10,7 +11,7 @@ from . import LEARNING_RATE, SEED, fit_epochs, macro_f1
 
 def resolve_device(name):
     if name == "auto":
-        name = "cuda" if torch.cuda.is_available() else "cpu"
+        name = os.environ.get("BIRD_TORCH_DEVICE") or ("cuda" if torch.cuda.is_available() else "cpu")
     device = torch.device(name)
     if device.type not in {"cpu", "cuda"}:
         raise ValueError('Thiết bị phải là "auto", "cpu" hoặc "cuda".')
