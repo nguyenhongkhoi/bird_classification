@@ -1,6 +1,7 @@
 # Keep only the training code, its dependencies, and published run images.
 *
 !/.gitignore
+!/README.md
 !/requirements.txt
 !/bird_pipeline/
 !/bird_pipeline/*.py
