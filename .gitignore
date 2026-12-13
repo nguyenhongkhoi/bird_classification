@@ -14,3 +14,7 @@
 !/run_images/
 !/run_images/*/
 !/run_images/*/*.png
+!/run_data/
+!/run_data/*/
+!/run_data/*/*.csv
+!/run_data/*/*.json
